@@ -9,7 +9,17 @@ fi
 if [[ "${1:-}" != --isolated ]]; then
   exec env -i LC_ALL=en_US.UTF-8 PATH="$PATH" HOME="$HOME" USER="$USER" TMPDIR="${TMPDIR:-/tmp}" /bin/bash ./demo-mac.sh --isolated
 fi
-export PATH="$(brew --prefix postgresql@15)/bin:$PATH"
+if ! command -v brew >/dev/null; then
+  echo "Install Homebrew and follow its Next steps to add brew to PATH. See README." >&2
+  exit 1
+fi
+prefix=$(brew --prefix)
+export PATH="$prefix/opt/node@22/bin:$prefix/opt/postgresql@15/bin:$PATH"
+if ! xcrun --find simctl >/dev/null 2>&1; then
+  echo "Open Xcode, finish setup and select Xcode under Settings > Locations > Command Line Tools." >&2
+  exit 1
+fi
+echo "Using $(node -v 2>/dev/null || echo 'no Node.js') and $(pg_ctl --version 2>/dev/null || echo 'no PostgreSQL')."
 for tool in node npm initdb pg_ctl xcodebuild; do command -v "$tool" >/dev/null || { echo "Missing $tool. See README."; exit 1; }; done
 node -e 'if (+process.versions.node.split(".")[0]<20) process.exit(1)' || { echo 'Install Node.js 20 or newer.'; exit 1; }
 if lsof -nP -iTCP:3000 -sTCP:LISTEN >/dev/null; then echo 'Port 3000 is busy. Free it before running the demo.'; exit 1; fi
@@ -55,6 +65,7 @@ echo 'Building the iOS app…'
 sim=$(xcrun simctl create "RenovateConnect Demo" com.apple.CoreSimulator.SimDeviceType.iPhone-16-Pro "$runtime")
 xcodebuild -quiet -scheme RenovateConnect -configuration Debug -destination "id=$sim" \
   -derivedDataPath "$tmp/build" CODE_SIGNING_ALLOWED=NO API_BASE_URL= PRODUCT_BUNDLE_IDENTIFIER=app.renovateconnect.localdemo build
+echo 'Starting the temporary iPhone. Wait for the welcome screen…'
 xcrun simctl boot "$sim"
 open -a Simulator --args -CurrentDeviceUDID "$sim"
 xcrun simctl bootstatus "$sim" -b
