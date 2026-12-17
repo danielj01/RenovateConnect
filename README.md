@@ -1,8 +1,36 @@
 # RenovateConnect
 
-iOS marketplace connecting homeowners with vetted renovation contractors. Revenue comes from lead acquisition fees and promoted business listings.
+Explore home renovation ideas and find contractors in the iOS app. This branch runs the app and API on your Mac with eight sample contractors and a temporary database. No account, signing team, cloud keys or Docker required.
 
-## Features
+## Try it on a Mac
+
+Install **Xcode 26.2 or later** and open it once to finish setup. In **Xcode → Settings → Components**, install an iOS 26.2 or newer Simulator runtime. You also need [Homebrew](https://brew.sh), Node.js 20+ and PostgreSQL 15. The commands below install the last two with Homebrew.
+
+```bash
+brew install node@22 postgresql@15
+export PATH="$(brew --prefix node@22)/bin:$PATH"
+git clone --branch demo/mac-simulator --single-branch https://github.com/danielj01/RenovateConnect.git
+cd RenovateConnect
+./demo-mac.sh
+```
+
+Keep Terminal open while Xcode builds and launches the simulator. The first run can take a few minutes. If you see a message about the active developer directory, select your Xcode installation under **Xcode → Settings → Locations → Command Line Tools**.
+
+1. Tap **Skip** on the welcome screen to browse as a guest.
+2. In **Inspiration**, open a kitchen remodel and swipe through the photos.
+3. In **Explore**, look for **Peak Renovations LLC** in Chicago. Open its profile, portfolio and reviews.
+
+<img src="docs/mac-demo.png" width="280" alt="The local Inspiration feed showing a sample kitchen remodel and room filters">
+
+Press **Control-C** in Terminal to stop the API and remove the temporary simulator and its database. Run `./demo-mac.sh` again for fresh sample data. Use a clean clone with port 3000 free. No need to start a Homebrew database service.
+
+The demo uses the real Debug app and local API. Photos load over the internet. Live AI estimates, payments, email and push delivery need separate integrations. Use sample information only.
+
+---
+
+## Developer reference
+
+### Features
 
 - **Business discovery** — search and filter contractors by specialty, location, and rating
 - **AI cost estimation** — upload photos of your space and get an instant renovation estimate
@@ -19,7 +47,7 @@ renovate-connect/
 └── docs/         # Architecture and API docs
 ```
 
-## Prerequisites
+## Full development prerequisites
 
 - Node.js 20+
 - PostgreSQL 15+
@@ -27,7 +55,7 @@ renovate-connect/
 - An [Anthropic API key](https://console.anthropic.com/) for AI features
 - A [Stripe](https://stripe.com/) account for payments
 
-## Quick start
+## Manual development setup
 
 ### API
 
